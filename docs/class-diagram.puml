@@ -1,0 +1,145 @@
+@startuml
+skinparam classAttributeIconSize 0
+title AcademiaDev - Class Diagram
+
+package "domain.entities" {
+  abstract class User {
+    - name : String
+    - email : String
+    + getName() : String
+    + getEmail() : String
+    + getRole() : String
+  }
+
+  class Admin {
+    + getRole() : String
+  }
+
+  class Student {
+    - subscriptionPlan : SubscriptionPlan
+    + getSubscriptionPlan() : SubscriptionPlan
+    + setSubscriptionPlan(subscriptionPlan : SubscriptionPlan) : void
+    + canEnroll(activeEnrollments : int) : boolean
+  }
+
+  interface SubscriptionPlan {
+    + getName() : String
+    + canEnroll(activeEnrollments : int) : boolean
+  }
+
+  class BasicPlan {
+    + getName() : String
+    + canEnroll(activeEnrollments : int) : boolean
+  }
+
+  class PremiumPlan {
+    + getName() : String
+    + canEnroll(activeEnrollments : int) : boolean
+  }
+
+  class Course {
+    - title : String
+    - description : String
+    - instructorName : String
+    - durationInHours : int
+    - difficultyLevel : String
+    - status : String
+    + isActive() : boolean
+    + setStatus(status : String) : void
+  }
+
+  class Enrollment {
+    - student : Student
+    - course : Course
+    - progress : int
+    - active : boolean
+    + updateProgress(progress : int) : void
+    + cancel() : void
+  }
+
+  class SupportTicket {
+    - id : long
+    - author : User
+    - title : String
+    - message : String
+    - createdAt : LocalDateTime
+  }
+}
+
+package "application.repositories" {
+  interface CourseRepository
+  interface UserRepository
+  interface EnrollmentRepository
+  interface SupportTicketQueue
+}
+
+package "application.usecases" {
+  class MatricularAlunoUseCase
+  class AtualizarProgressoUseCase
+  class AbrirTicketUseCase
+  class AtenderTicketUseCase
+  class GerarRelatoriosUseCase
+}
+
+package "infrastructure.persistence" {
+  class CourseRepositoryEmMemoria
+  class UserRepositoryEmMemoria
+  class EnrollmentRepositoryEmMemoria
+  class SupportTicketQueueEmMemoria
+}
+
+package "infrastructure.ui" {
+  class ConsoleController
+  class ConsoleView
+}
+
+package "infrastructure.utils" {
+  class GenericCsvExporter
+}
+
+package "main" {
+  class Main
+  class InitialData
+}
+
+User <|-- Admin
+User <|-- Student
+
+SubscriptionPlan <|.. BasicPlan
+SubscriptionPlan <|.. PremiumPlan
+
+Student --> SubscriptionPlan
+Enrollment --> Student
+Enrollment --> Course
+SupportTicket --> User
+
+CourseRepositoryEmMemoria ..|> CourseRepository
+UserRepositoryEmMemoria ..|> UserRepository
+EnrollmentRepositoryEmMemoria ..|> EnrollmentRepository
+SupportTicketQueueEmMemoria ..|> SupportTicketQueue
+
+MatricularAlunoUseCase --> UserRepository
+MatricularAlunoUseCase --> CourseRepository
+MatricularAlunoUseCase --> EnrollmentRepository
+AtualizarProgressoUseCase --> EnrollmentRepository
+AbrirTicketUseCase --> UserRepository
+AbrirTicketUseCase --> SupportTicketQueue
+AtenderTicketUseCase --> SupportTicketQueue
+GerarRelatoriosUseCase --> CourseRepository
+GerarRelatoriosUseCase --> UserRepository
+GerarRelatoriosUseCase --> EnrollmentRepository
+
+ConsoleController --> MatricularAlunoUseCase
+ConsoleController --> GerarRelatoriosUseCase
+ConsoleController --> GenericCsvExporter
+
+Main --> CourseRepositoryEmMemoria
+Main --> UserRepositoryEmMemoria
+Main --> EnrollmentRepositoryEmMemoria
+Main --> SupportTicketQueueEmMemoria
+Main --> ConsoleController
+InitialData --> CourseRepository
+InitialData --> UserRepository
+InitialData --> EnrollmentRepository
+
+@enduml
